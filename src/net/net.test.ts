@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { LocalHub, LocalTransport } from './LocalTransport';
 import { createIdentity } from './identity';
+import { waitForLeader } from './waitForLeader';
 import { createPeer, type PeerStack } from './createPeer';
+import { BotController } from '../agents/BotController';
+import type { Agent } from '../agents/types';
+
+/** Always checks or calls. */
+const callingStation = (name: string): Agent => ({
+  config: { id: name, name, provider: 'bot' },
+  decide: async ({ legal }) => ({ action: { type: legal.canCheck ? 'check' : 'call' }, toolCalls: [] }),
+});
 
 const waitFor = async (cond: () => boolean, timeoutMs = 20000) => {
   const start = Date.now();
@@ -17,9 +26,12 @@ describe('in-memory mesh running the unchanged protocol', () => {
     const hostId = await createIdentity();
     const host = createPeer({ identity: hostId, transport: new LocalTransport(hub, hostId.peerId) });
     const peers: PeerStack[] = [host];
+    await waitForLeader(host);
     for (let i = 0; i < 2; i++) {
       const id = await createIdentity();
-      peers.push(createPeer({ identity: id, transport: new LocalTransport(hub, id.peerId), hostId: hostId.peerId }));
+      const peer = createPeer({ identity: id, transport: new LocalTransport(hub, id.peerId), hostId: hostId.peerId });
+      peers.push(peer);
+      await waitForLeader(peer);
     }
     await waitFor(() => host.gameRoom.members.length === 3);
 
@@ -28,11 +40,8 @@ describe('in-memory mesh running the unchanged protocol', () => {
     for (const p of peers) {
       holes.set(p.peerId, new Set());
       p.holdem.listener.on('hole', (_r, whose) => holes.get(p.peerId)!.add(whose));
-      // Every peer acts for itself when it is its turn: call/check.
-      p.holdem.listener.on('whoseTurn', (round, whose, meta) => {
-        if (whose === p.peerId) void p.holdem.bet(round, meta?.callAmount ?? 0);
-      });
     }
+    const controllers = peers.map((p, i) => new BotController(p, callingStation(`P${i}`)));
     host.holdem.listener.on('winner', (r) => (winner = r));
 
     await host.holdem.startNewRound({ initialFundAmount: 100 });
@@ -40,6 +49,6 @@ describe('in-memory mesh running the unchanged protocol', () => {
     expect((winner as { how: string }).how).toBe('Showdown');
     // Before showdown each peer only learned its own hole; at showdown all are revealed.
     for (const p of peers) expect(holes.get(p.peerId)!.has(p.peerId)).toBe(true);
-    peers.forEach((p) => p.close());
+    controllers.forEach((c) => c.close());
   });
 });

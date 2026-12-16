@@ -35,7 +35,7 @@ export class BotController {
   private readonly peer: PeerStack;
   private agent: Agent;
   private readonly fallbackAgent: BotAgent;
-  private readonly opts: BotControllerOptions;
+  private opts: BotControllerOptions;
   private note: BotNote = { thinking: false, errors: 0 };
   private wasMyTurn = false;
   private pendingTurn = false;
@@ -51,6 +51,10 @@ export class BotController {
     this.opts = opts;
     this.tracker = new TableTracker(peer.holdem, peer.chat);
     this.unsubscribe = this.tracker.subscribe((s) => this.onSnapshot(s));
+  }
+
+  setOptions(p: Partial<BotControllerOptions>) {
+    this.opts = { ...this.opts, ...p };
   }
 
   get config(): AgentConfig {

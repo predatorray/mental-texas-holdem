@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "peer-server": "node scripts/local-peer-server.js",
+    "peer-server": "node scripts/local-peer-server.cjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

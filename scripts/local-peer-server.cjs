@@ -2,7 +2,7 @@
 /*
  * Local PeerJS signaling server used by the Playwright e2e tests, so the
  * suite does not depend on the public 0.peerjs.com broker. The app connects
- * to it when the REACT_APP_PEERJS_HOST env var is set (see src/lib/setup.ts);
+ * to it when the VITE_PEERJS_HOST env var is set (see src/net/session.ts);
  * production builds keep using the PeerJS cloud defaults.
  */
 const {PeerServer} = require('peer');

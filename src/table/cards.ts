@@ -26,7 +26,8 @@ const HAND_NAMES: Record<string, string> = {
 
 /** Human-readable name for a phe hand value (0 = straight flush … 8 = high card). */
 export function handValueName(handValue: number): string {
-  return HAND_NAMES[rankDescription[handValue]] ?? 'Unknown';
+  const d = rankDescription[handValue] as string | undefined;
+  return (d && (HAND_NAMES[d] ?? d)) || 'Unknown';
 }
 
 /** Best hand name for 2 hole cards + 3..5 board cards. */

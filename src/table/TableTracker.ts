@@ -23,7 +23,7 @@ export interface ChatMessage {
 export interface HandResult {
   round: number;
   how: WinningResult['how'];
-  /** Winners of the main (best) hand. */
+  /** Players paid when the hand ended (in payout order; side pots can have several). */
   winners: string[];
   /** Chips paid out per player when the hand ended. */
   payouts: Record<string, number>;
@@ -210,7 +210,14 @@ export class TableTracker {
       patch.log = this.log('info', `${this.nameOf(whose)} buys in for ${fund - (prev ?? 0)}`, whose);
     } else if (s.result && fund > (prev ?? 0)) {
       const won = fund - (prev ?? 0);
-      const result = { ...s.result, payouts: { ...s.result.payouts, [whose]: (s.result.payouts[whose] ?? 0) + won } };
+      // Winners are whoever the protocol actually paid (side pots can split a hand).
+      const winners = s.result.winners.includes(whose) ? s.result.winners : [...s.result.winners, whose];
+      const hole = s.holes[whose];
+      const winningCards =
+        s.result.handNames[whose] && hole && s.board.length === 5 && !s.result.winners.includes(whose)
+          ? [...s.result.winningCards, ...bestFive([...hole, ...s.board])]
+          : s.result.winningCards;
+      const result = { ...s.result, winners, winningCards, payouts: { ...s.result.payouts, [whose]: (s.result.payouts[whose] ?? 0) + won } };
       const hn = result.handNames[whose];
       patch.result = result;
       patch.log = this.log('win', `${this.nameOf(whose)} wins ${won}${hn ? ` with ${hn}` : ''}`, whose);
@@ -290,17 +297,14 @@ export class TableTracker {
     if (r.round !== s.round) return;
     const handNames: Record<string, string> = {};
     let winners: string[];
-    let winningCards: Card[] = [];
+    const winningCards: Card[] = [];
     if (r.how === 'LastOneWins') {
       winners = [r.winner];
     } else {
       // phe: lower strength = better hand, the TexasHoldemGameRoom sorts ascending.
+      // Winners are filled in from the payouts that follow this event.
       for (const tier of r.showdown) for (const p of tier.players) handNames[p] = handValueName(tier.handValue);
-      winners = r.showdown[0]?.players ?? [];
-      for (const w of winners) {
-        const hole = s.holes[w];
-        if (hole && s.board.length === 5) winningCards = [...winningCards, ...bestFive([...hole, ...s.board])];
-      }
+      winners = [];
     }
     this.update({
       result: { round: r.round, how: r.how, winners, payouts: {}, handNames, winningCards },

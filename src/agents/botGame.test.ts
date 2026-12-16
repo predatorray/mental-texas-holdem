@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LocalHub, LocalTransport } from '../net/LocalTransport';
 import { createIdentity } from '../net/identity';
+import { waitForLeader } from '../net/waitForLeader';
 import { createPeer, type PeerStack } from '../net/createPeer';
 import { BotController } from './BotController';
 import { BotAgent } from './bot';
@@ -28,6 +29,7 @@ describe('bots-only game over the in-memory mesh', () => {
         hostId: i === 0 ? undefined : peers[0].peerId,
       });
       peers.push(peer);
+      await waitForLeader(peer);
       const bot = new BotController(peer, new BotAgent({ id: `b${i}`, name: `Bot ${i}`, provider: 'bot', botStyle: styles[i] }, i + 1));
       bots.push(bot);
       await bot.start();
@@ -43,6 +45,9 @@ describe('bots-only game over the in-memory mesh', () => {
       await waitFor(() => bots.every((b) => b.tracker.snapshot.handsPlayed === h), 60000);
       // payouts are applied right after the winner event
       await new Promise((r) => setTimeout(r, 50));
+      const r = hostView.snapshot.result!;
+      const paid = Object.keys(r.payouts).filter((p) => r.payouts[p] > 0);
+      expect(r.winners.sort()).toEqual(paid.sort());
     }
 
     for (const b of bots) {
