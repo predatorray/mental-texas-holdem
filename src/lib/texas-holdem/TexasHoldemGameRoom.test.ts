@@ -1034,6 +1034,65 @@ describe('TexasHoldemGameRoom with multiple players', () => {
     ]);
   }, { guests: 2 });
 
+  testHostAndGuest('folded hands are neither revealed nor ranked at showdown', async (
+    {
+      hostMentalPokerGameRoom,
+      hostTexasHoldemGameRoom,
+      guestMentalPokerGameRooms,
+      guestTexasHoldemGameRooms,
+    }
+  ) => {
+    const allRooms = [hostMentalPokerGameRoom, ...guestMentalPokerGameRooms];
+    const winnerSubscriber = subscribeEvents(hostTexasHoldemGameRoom, 'winner');
+    const fundSubscriber = subscribeEvents(hostTexasHoldemGameRoom, 'fund');
+    const emit = (round: number, offset: number, rank: string, suit: string) => {
+      for (const mpgr of allRooms) mpgr.listener.emit('card', round, offset, { rank, suit } as any);
+    };
+
+    const playersPromise = listenOnce(hostTexasHoldemGameRoom, 'players');
+    await hostTexasHoldemGameRoom.startNewRound({ initialFundAmount: 100 });
+    const [round, players] = await playersPromise;
+    expect(players).toEqual(['host', 'guest0', 'guest1']);
+    // host: K-Q high, guest0: 5-4 high, guest1: pocket aces (but folds)
+    emit(round, 5, 'K', 'Club'); emit(round, 6, 'Q', 'Diamond');
+    emit(round, 7, '4', 'Club'); emit(round, 8, '5', 'Diamond');
+    emit(round, 9, 'A', 'Spade'); emit(round, 10, 'A', 'Heart');
+    await new Promise(r => setTimeout(r, 0));
+    fundSubscriber.pop();
+
+    // Pre-flop: guest1 (UTG) folds, host (SB) calls, guest0 (BB) checks
+    await guestTexasHoldemGameRooms[1].fold(round);
+    await hostTexasHoldemGameRoom.bet(round, 1);
+    await guestTexasHoldemGameRooms[0].bet(round, 0);
+
+    const board: Array<[string, string]> = [['2', 'Club'], ['7', 'Diamond'], ['9', 'Heart'], ['J', 'Spade'], ['3', 'Club']];
+    for (const offsets of [[0, 1, 2], [3], [4]]) {
+      for (const o of offsets) emit(round, o, board[o][0], board[o][1]);
+      await new Promise(r => setTimeout(r, 10));
+      await hostTexasHoldemGameRoom.bet(round, 0);
+      await guestTexasHoldemGameRooms[0].bet(round, 0);
+    }
+    await new Promise(r => setTimeout(r, 50));
+
+    // Only the two players still in the hand are shown down.
+    const shownOffsets = hostMentalPokerGameRoom.shownCards.map(([, offset]) => offset);
+    expect(shownOffsets).toEqual(expect.arrayContaining([5, 6, 7, 8]));
+    expect(shownOffsets).not.toContain(9);
+    expect(shownOffsets).not.toContain(10);
+
+    const winnerEvents = winnerSubscriber.pop();
+    expect(winnerEvents.length).toBe(1);
+    const result = winnerEvents[0][0];
+    expect(result.how).toBe('Showdown');
+    if (result.how !== 'Showdown') throw new Error('unreachable');
+    expect(result.showdown.map(r => r.players)).toEqual([['host'], ['guest0']]);
+
+    // The whole pot (2 + 2) goes to the host; the folded player is paid nothing.
+    const fundEvents = fundSubscriber.pop();
+    expect(fundEvents[fundEvents.length - 1]).toEqual([102, 98, 'host', undefined]);
+    expect(fundEvents.filter(([, , whose]) => whose === 'guest1')).toEqual([]);
+  }, { guests: 2 });
+
   testHostAndGuest('3-player game: two fold, last one wins', async (
     {
       hostMentalPokerGameRoom,

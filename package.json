@@ -1,90 +1,48 @@
 {
   "name": "mental-texas-holdem",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "homepage": "https://predatorray.github.io/mental-texas-holdem",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "playwright test",
+    "peer-server": "node scripts/local-peer-server.cjs",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.2.0",
-    "@mui/material": "^9.2.0",
-    "@multiavatar/multiavatar": "^1.0.7",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "@types/gtag.js": "^0.0.20",
-    "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.97",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "dandelion-mesh": "^1.0.1",
     "eventemitter3": "^5.0.1",
     "mental-poker-toolkit": "^1.0.1",
+    "openai": "^7.74.1",
     "peerjs": "^1.5.4",
     "phe": "^0.6.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.23.1",
-    "react-scripts": "5.0.1",
-    "typescript": "^4.9.5",
-    "uuid": "^11.0.3",
-    "web-vitals": "^2.1.4"
-  },
-  "scripts": {
-    "start": "react-scripts start",
-    "start:e2e": "react-app-rewired start",
-    "start:coverage": "REACT_APP_COVERAGE=true react-app-rewired start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "e2e": "npx playwright test",
-    "eject": "react-scripts eject",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ],
-    "overrides": [
-      {
-        "files": [
-          "e2e/**/*.ts"
-        ],
-        "rules": {
-          "testing-library/prefer-screen-queries": "off"
-        }
-      }
-    ]
-  },
-  "jest": {
-    "collectCoverageFrom": [
-      "src/**/*.{ts,tsx}",
-      "!<rootDir>/src/index.tsx",
-      "!<rootDir>/src/setupTests.ts",
-      "!<rootDir>/src/reportWebVitals.ts",
-      "!<rootDir>/src/lib/setup.ts"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.0",
-    "babel-plugin-istanbul": "^7.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "gh-pages": "^6.1.1",
-    "nyc": "^18.0.0",
     "peer": "^1.0.2",
-    "react-app-rewired": "^2.2.1",
-    "ws": "^8.21.1"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }
