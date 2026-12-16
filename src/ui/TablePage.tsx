@@ -112,7 +112,7 @@ function TopBar({ onOpenLobby, compact }: { onOpenLobby: () => void; compact: bo
       </Tooltip>
       <Typography sx={{ fontWeight: 800, fontSize: 22, letterSpacing: 0.5 }}>♠️ Mental Hold'em</Typography>
       <Box sx={{ flex: 1 }} />
-      <Stat label="HAND" value={t.round ? `#${t.round}` : '–'} />
+      <Stat label="HAND" value={t.round ? `#${t.round}` : '–'} testId="hand-number" />
       <Stat label="BLINDS" value="1/2" />
       {!compact && <Stat label="PLAYERS" value={`${t.players.length || seated}`} />}
       {host && (
@@ -140,11 +140,13 @@ function TopBar({ onOpenLobby, compact }: { onOpenLobby: () => void; compact: bo
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <Box sx={{ textAlign: 'right', minWidth: 64 }}>
       <Typography sx={{ fontSize: 10.5, color: '#78909c', fontWeight: 700, letterSpacing: 1 }}>{label}</Typography>
-      <Typography sx={{ fontSize: 17, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{value}</Typography>
+      <Typography sx={{ fontSize: 17, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} data-testid={testId}>
+        {value}
+      </Typography>
     </Box>
   );
 }
