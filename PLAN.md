@@ -74,12 +74,12 @@ Key decisions:
 |---|-------|--------|
 | 0 | Explore both repos, write this plan | DONE |
 | 1 | Scaffold: Vite + React 19 + MUI + vitest; remove CRA files and old UI; copy protocol layer unchanged; old lib unit tests pass under vitest | DONE |
-| 2 | Networking: LocalTransport/LocalHub, HybridTransport, identity, createPeer, session; vitest test: 1 human + 2 bots play a full hand headless over LocalTransport | DONE (session.ts goes with phase 5) |
-| 3 | TableTracker + legal actions (+ unit tests driven by real protocol events) | DONE (covered by botGame.test; add legal.test) |
+| 2 | Networking: LocalTransport/LocalHub, HybridTransport, identity, createPeer, session; vitest test: 1 human + 2 bots play a full hand headless over LocalTransport | DONE |
+| 3 | TableTracker + legal actions (+ unit tests driven by real protocol events) | DONE |
 | 4 | Agents ported (rule bot, LanguageModel, OpenAI, Anthropic) + BotController; headless test: bots-only game plays several hands | DONE |
-| 5 | UI: theme, Lobby, add-bot dialog, TablePage/Table/Seat/cards/chips, ActionBar, Sidebar (leaderboard, log, chat), results; responsive scale | TODO |
-| 6 | E2E (Playwright, local PeerJS server): lobby, chat, 2 humans join + play, human vs bots local game, mixed game, refresh-recovery smoke, mobile viewport | TODO |
-| 7 | README, workflows (ci, playwright, publish for Vite `dist/`), screenshots | TODO |
+| 5 | UI: theme, Lobby, add-bot dialog, TablePage/Table/Seat/cards/chips, ActionBar, Sidebar (leaderboard, log, chat), results; responsive scale | DONE |
+| 6 | E2E (Playwright, local PeerJS server): lobby, chat, 2 humans join + play, human vs bots local game, mixed game, refresh-recovery smoke, mobile viewport | DONE (10 specs, chromium) |
+| 7 | README, workflows (ci, playwright, publish for Vite `dist/`), screenshots | DONE |
 | 8 | Commit, push, open PR with screenshots | TODO |
 
 ### Phase checklists
@@ -104,3 +104,13 @@ Phase 6 coverage map (from the old e2e suite, high level)
   dropped helpers were only used by the removed UI). Raft heartbeat set to 100 ms via the mesh's
   own `raft` option (followers learn commits on heartbeats; 400 ms default made a hand ~30 s).
   `npx vitest run` = 60 tests; `npx tsc -p .` clean.
+- S1: phases 5-6 done. Findings:
+  * Raft churn when several peers join while the host is still electing itself → bots now join
+    one at a time after the leader is known (`net/waitForLeader.ts`).
+  * Pre-existing engine bug in TexasHoldemGameRoom (NOT fixed, the protocol layer stays as is —
+    an edit was refused as out of scope): at showdown it reveals and ranks *folded* players too,
+    so a folded player can win part of the pot. UI derives winners from actual payouts.
+  * Phase 7: README, workflows (ci: typecheck+test+build; playwright; coverage via vitest v8;
+    publish uses VITE_METERED_API_KEY + dist/), screenshots in docs/screenshots (scripts/screenshots.mjs).
+  * Dev check: `node scripts/local-peer-server.cjs` + `VITE_PEERJS_HOST=127.0.0.1 VITE_PEERJS_PORT=5173
+    VITE_PEERJS_PATH=/ npx vite --port 5173`; `npx playwright test` reuses them.

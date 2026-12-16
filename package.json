@@ -38,6 +38,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "gh-pages": "^6.1.1",
     "peer": "^1.0.2",
     "typescript": "^7.0.2",
