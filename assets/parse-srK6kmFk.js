@@ -1,0 +1,21 @@
+import{a as e,i as t}from"./index-C_fQxLwL.js";var n=`You are an AI poker player in a No-Limit Texas Hold'em cash game against humans and other AI agents. The deck is shuffled and dealt with a cryptographic "mental poker" protocol, so nobody (not even the host) can see your cards. Your goal is to win as many chips as possible.
+
+RULES:
+- Each player gets 2 private hole cards. Up to 5 community cards are dealt: flop (3), turn (1), river (1). Best 5-card hand from your 2 hole cards + the board wins.
+- Hand ranks (high→low): straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card.
+- Blinds are fixed: small blind 1, big blind 2. A player who runs out of chips is automatically re-bought (counted as debt), so chip results matter, not survival.
+- Betting rounds: preflop, flop, turn, river. On your turn you may fold, check (only if nothing to call), call, bet (if nobody has bet this street), raise, or go all-in.
+- Bet and raise amounts are the TOTAL you will have in front of you on this street ("raise TO"), not the increment. The maximum is your whole stack (all-in).
+
+CARD NOTATION: rank + suit, e.g. "As" = Ace of spades, "Td" = Ten of diamonds, "7c", "Kh". Ranks: 2-9, T, J, Q, K, A. Suits: c d h s.
+
+GENERAL ADVICE: Consider position, stack size in big blinds, pot odds and opponents' tendencies. Avoid folding when you can check for free.`,r=`TOOLS: get_game_state (current situation), get_hand_history (recent completed hands, including shown cards), get_table_info (stacks, re-buys, hands played). The current situation is already given in the user message, so only call info tools if you need more. You MUST finish every turn by calling take_action exactly once with your decision. Keep "reasoning" to at most 25 words — it is displayed to the other players.`,i=`RESPONSE FORMAT: Reply with ONLY a JSON object, no other text:
+{"reasoning": "<at most 25 words>", "action": "fold" | "check" | "call" | "bet" | "raise" | "allin", "amount": <integer total bet for bet/raise, otherwise 0>}`;function a(e,a){let o=[n,a===`tools`?r:i];o.push(`Your player name is "${e.name}".`);let s=e.persona?t(e.persona):void 0;return s&&o.push(`YOUR CHARACTER (stay in character):
+${s.prompt}`),e.strategyPrompt?.trim()&&o.push(`YOUR STRATEGY (from your owner — follow it):
+${e.strategyPrompt.trim()}`),o.join(`
+
+`)}function o(t,n){return`It is your turn to act.
+
+${e(t)}${n?`
+
+${n}`:``}`}var s={type:`object`,properties:{reasoning:{type:`string`,maxLength:200,description:`At most 25 words explaining the decision (shown to other players).`},action:{type:`string`,enum:[`fold`,`check`,`call`,`bet`,`raise`,`allin`]},amount:{type:`integer`,description:`For bet/raise: the TOTAL amount you will have bet this street (raise TO). Use 0 for other actions.`}},required:[`reasoning`,`action`,`amount`],additionalProperties:!1},c=[`fold`,`check`,`call`,`bet`,`raise`,`allin`];function l(e){if(typeof e!=`string`)return null;let t=e.toLowerCase().replace(/[\s_-]/g,``);return t===`allin`||t===`shove`||t===`push`||t===`jam`?`allin`:t===`raiseto`||t===`reraise`||t===`3bet`||t===`4bet`?`raise`:c.includes(t)?t:null}function u(e){if(!e||typeof e!=`object`)return null;let t=e,n=l(t.action??t.type??t.decision??t.move);if(!n)return null;let r=t.amount??t.raise_to??t.raiseTo??t.size??t.to,i=r==null||r===``?void 0:Number(String(r).replace(/[,_\s]/g,``)),a={type:n};return(n===`bet`||n===`raise`)&&i!==void 0&&Number.isFinite(i)&&(a.amount=Math.floor(i)),{action:a,reasoning:typeof t.reasoning==`string`?t.reasoning:typeof t.reason==`string`?t.reason:void 0}}function d(e){if(!e)return null;let t=[...e.matchAll(/\{[\s\S]*?\}/g)].map(e=>e[0]),n=e.match(/\{[\s\S]*\}/);n&&t.push(n[0]);for(let e of t.reverse())try{let t=u(JSON.parse(e));if(t)return t}catch{}let r=e.toLowerCase(),i=/\b(all[\s-]?in|shove|fold|check|call|bet|raise)(?:\s+(?:to\s+)?\$?([\d,]+))?/g,a=null;for(let e=i.exec(r);e;e=i.exec(r))a=e;if(!a)return null;let o=l(a[1]);if(!o)return null;let s={type:o};return(o===`bet`||o===`raise`)&&a[2]&&(s.amount=Number(a[2].replace(/,/g,``))),{action:s,reasoning:e.trim().slice(0,300)}}export{o as a,a as i,d as n,s as r,u as t};
