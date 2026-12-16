@@ -49,7 +49,19 @@ export function ActionBar() {
         Fold
       </Button>
       {legal.canCheck ? (
-        <Button variant="contained" color="inherit" sx={{ color: '#111' }} disabled={disabled} onClick={() => act({ type: 'check' })} data-testid="action-check">
+        <Button
+          variant="contained"
+          disabled={disabled}
+          onClick={() => act({ type: 'check' })}
+          data-testid="action-check"
+          sx={{
+            // Light, clearly clickable; MUI's disabled style below stays visibly different.
+            bgcolor: '#f5f7fa',
+            color: '#0d1117',
+            '&:hover': { bgcolor: '#ffffff' },
+            '&.Mui-disabled': { bgcolor: 'rgba(255,255,255,.12)', color: 'rgba(255,255,255,.3)' },
+          }}
+        >
           Check
         </Button>
       ) : (
