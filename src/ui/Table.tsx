@@ -183,7 +183,6 @@ function Seat({ id, index, x, y, position, isButton, bot, winner, winningCards }
   const elapsed = useElapsed(thinking);
   const last = t.lastAction[id];
   const handName = t.result?.handNames[id];
-  const reasoning = bot?.note.reasoning;
   const net = stack !== undefined ? stack - (t.borrowed[id] ?? 0) : undefined;
   return (
     <Box
@@ -253,14 +252,6 @@ function Seat({ id, index, x, y, position, isButton, bot, winner, winningCards }
             <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#eceff1', textTransform: 'uppercase', letterSpacing: 0.5 }} data-testid="seat-action">
               {last}
             </Typography>
-            {reasoning && (
-              <Typography
-                sx={{ fontSize: 11.5, color: '#b0bec5', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-                title={reasoning}
-              >
-                “{reasoning}”
-              </Typography>
-            )}
           </Box>
         ) : null}
       </Box>
