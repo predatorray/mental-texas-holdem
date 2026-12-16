@@ -80,7 +80,7 @@ Key decisions:
 | 5 | UI: theme, Lobby, add-bot dialog, TablePage/Table/Seat/cards/chips, ActionBar, Sidebar (leaderboard, log, chat), results; responsive scale | DONE |
 | 6 | E2E (Playwright, local PeerJS server): lobby, chat, 2 humans join + play, human vs bots local game, mixed game, refresh-recovery smoke, mobile viewport | DONE (10 specs, chromium) |
 | 7 | README, workflows (ci, playwright, publish for Vite `dist/`), screenshots | DONE |
-| 8 | Commit, push, open PR with screenshots | TODO |
+| 8 | Commit, push, open PR with screenshots | DONE — PR #36 |
 
 ### Phase checklists
 
@@ -114,3 +114,5 @@ Phase 6 coverage map (from the old e2e suite, high level)
     publish uses VITE_METERED_API_KEY + dist/), screenshots in docs/screenshots (scripts/screenshots.mjs).
   * Dev check: `node scripts/local-peer-server.cjs` + `VITE_PEERJS_HOST=127.0.0.1 VITE_PEERJS_PORT=5173
     VITE_PEERJS_PATH=/ npx vite --port 5173`; `npx playwright test` reuses them.
+
+- S1: PR opened: https://github.com/predatorray/mental-texas-holdem/pull/36
