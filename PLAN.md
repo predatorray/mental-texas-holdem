@@ -107,12 +107,15 @@ Phase 6 coverage map (from the old e2e suite, high level)
 - S1: phases 5-6 done. Findings:
   * Raft churn when several peers join while the host is still electing itself → bots now join
     one at a time after the leader is known (`net/waitForLeader.ts`).
-  * Pre-existing engine bug in TexasHoldemGameRoom (NOT fixed, the protocol layer stays as is —
-    an edit was refused as out of scope): at showdown it reveals and ranks *folded* players too,
-    so a folded player can win part of the pot. UI derives winners from actual payouts.
+  * Pre-existing engine bug in TexasHoldemGameRoom: at showdown it revealed and ranked *folded*
+    players too, so a folded player could win part of the pot. Fixed in a separate commit at the
+    user's request (S2): only non-folded players are shown down and ranked; regression test
+    "folded hands are neither revealed nor ranked at showdown". MentalPokerGameRoom untouched.
+    UI derives winners from actual payouts (still correct with side pots).
   * Phase 7: README, workflows (ci: typecheck+test+build; playwright; coverage via vitest v8;
     publish uses VITE_METERED_API_KEY + dist/), screenshots in docs/screenshots (scripts/screenshots.mjs).
   * Dev check: `node scripts/local-peer-server.cjs` + `VITE_PEERJS_HOST=127.0.0.1 VITE_PEERJS_PORT=5173
     VITE_PEERJS_PATH=/ npx vite --port 5173`; `npx playwright test` reuses them.
 
 - S1: PR opened: https://github.com/predatorray/mental-texas-holdem/pull/36
+- S2: fixed the showdown bug in TexasHoldemGameRoom (own commit), PR description updated. 72 unit / 10 e2e pass.

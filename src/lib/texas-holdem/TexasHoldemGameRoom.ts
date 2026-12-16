@@ -111,6 +111,8 @@ class TexasHoldemRound {
 
   stage: Stage = Stage.PRE_FLOP;
   result?: WinningResult = undefined;
+  /** Players still in the hand when the betting ends in a showdown (folded players excluded). */
+  showdownPlayers: Deferred<string[]> = new Deferred();
 }
 
 export class TexasHoldemGameRoom {
@@ -323,22 +325,29 @@ export class TexasHoldemGameRoom {
   }
 
   private registerWinnerEvents(round: number, roundData: TexasHoldemRound) {
-    roundData.playersOrdered.promise.then(players => {
-      Promise.all(roundData.knownCards.slice(0, 5 + players.length * 2).map(d => d.promise)).then(cards => {
+    Promise.all([
+      roundData.playersOrdered.promise,
+      roundData.showdownPlayers.promise,
+    ]).then(([players, showdownPlayers]) => {
+      // Only the players who did not fold are revealed and ranked: a folded hand stays secret
+      // and cannot win any part of the pot.
+      const contenderOffsets = players
+        .map((player, offset) => ({player, offset}))
+        .filter(({player}) => showdownPlayers.includes(player))
+        .map(({offset}) => offset);
+      const cardOffsets = [0, 1, 2, 3, 4, ...contenderOffsets.flatMap(o => [o * 2 + 5, o * 2 + 6])];
+      Promise.all(cardOffsets.map(o => roundData.knownCards[o].promise)).then(knownCards => {
+        const cards = new Map<number, StandardCard>(cardOffsets.map((o, i) => [o, knownCards[i]]));
         const strengthOfPlayers: Array<{
           player: string;
           handValue: number;
           strength: number;
         }> = [];
-        const board = cards.slice(0, 5);
-        for (let playerOffset = 0; playerOffset < players.length; ++ playerOffset) {
-          const holeOffsets = [
-            playerOffset * 2 + 5,
-            playerOffset * 2 + 6,
-          ];
+        const board = [0, 1, 2, 3, 4].map(o => cards.get(o)!);
+        for (const playerOffset of contenderOffsets) {
           const hole = [
-            cards[holeOffsets[0]],
-            cards[holeOffsets[1]],
+            cards.get(playerOffset * 2 + 5)!,
+            cards.get(playerOffset * 2 + 6)!,
           ];
           const holeAndBoard = [...hole, ...board];
           const strength = evaluateStandardCards(holeAndBoard);
@@ -561,6 +570,11 @@ export class TexasHoldemGameRoom {
     if (!whoseTurnNext) {
       const everyOneElseIsAllinOrFolds = (players.length - roundData.allInPlayers.size - roundData.foldPlayers.size) <= 1;
       roundData.calledPlayers.clear();
+      if (everyOneElseIsAllinOrFolds || roundData.stage === Stage.RIVER) {
+        // The betting is over: whoever has not folded goes to showdown. Resolved on replay too,
+        // so a refreshed peer still computes the winner.
+        roundData.showdownPlayers.resolve(players.filter(p => !roundData.foldPlayers.has(p)));
+      }
       this.emitter.emit('allSet', round);
       this.emitter.emit('whoseTurn', round, null);
 
@@ -604,8 +618,11 @@ export class TexasHoldemGameRoom {
   }
 
   private async showdown(round: number, roundData: TexasHoldemRound) {
-    const playerCount = (await roundData.playersOrdered.promise).length;
-    for (let i = 0; i < playerCount; ++i) {
+    const players = await roundData.playersOrdered.promise;
+    for (let i = 0; i < players.length; ++i) {
+      if (roundData.foldPlayers.has(players[i])) {
+        continue; // folded hands are never revealed
+      }
       const holeOffsets = [
         i * 2 + 5,
         i * 2 + 6,
